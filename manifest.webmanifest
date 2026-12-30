@@ -1,0 +1,16 @@
+{
+  "name": "Semáforo",
+  "short_name": "Semáforo",
+  "description": "Un semáforo de colores que te dice qué hacer en cada momento del día y te avisa en voz alta.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121519",
+  "theme_color": "#22c55e",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

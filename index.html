@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#22c55e">
+<title>Semáforo</title>
+<meta name="claude:search" content="Semáforo de rutina diaria para celular y computadora: toda la pantalla toma el color del momento (trabajar, descansar, comer, ocio o dormir) con un pictograma grande, un anillo de progreso y la agenda del día. Avisa en voz alta y con notificaciones antes de cada cambio, admite rutinas por día de la semana, audios propios, un registro de bloques cumplidos y compartir la rutina con un enlace. Parecido a un temporizador pomodoro o una agenda visual.">
+<meta name="description" content="Un semáforo de colores que te dice qué hacer en cada momento del día y te avisa en voz alta.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#121519);--ink:light-dark(#121519,#eef0f2);--soft:light-dark(#5a626b,#9aa3ad);--card:light-dark(#fff,#1c2026);--line:light-dark(#d8dce1,#2d333a);--c:#22c55e;--dark:#111417}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Archivo Black",Archivo,sans-serif;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+textarea{padding:10px 12px;width:100%;min-height:80px;resize:vertical}
+button{cursor:pointer;font-weight:700}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #2f8cff;outline-offset:2px}
+svg.ic{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+@media(min-width:900px){body{padding-bottom:0;padding-left:88px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#v-ahora{min-height:calc(100svh - 68px - env(safe-area-inset-bottom));background:var(--c);color:var(--dark);padding:calc(14px + env(safe-area-inset-top)) 18px 24px;display:flex;flex-direction:column;align-items:center;transition:background .6s}
+.col1{width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center}
+.barra{width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.poste{display:flex;gap:7px;background:var(--dark);padding:8px 10px;border-radius:999px}
+.luz{width:22px;height:22px;border-radius:50%;background:var(--lc);opacity:.22}
+.luz.on{opacity:1;box-shadow:0 0 12px var(--lc)}
+#reloj{font-family:"Archivo Black";font-size:22px}
+.chipv{min-height:40px;border:0;background:#0000002a;color:var(--dark);border-radius:999px;padding:0 14px;font-size:15px}
+.chipv.on{background:var(--dark);color:#fff}
+.chipv{white-space:nowrap}
+@media(max-width:400px){.luz{width:16px;height:16px}.poste{gap:5px;padding:7px 8px}#reloj{font-size:19px}.chipv{padding:0 10px;font-size:14px}}
+#saludo{align-self:flex-start;font-weight:700;margin-top:12px;min-height:1.4em}
+.anillo{position:relative;width:min(64vw,290px);aspect-ratio:1;margin:10px 0 8px}
+.anillo svg.r{position:absolute;inset:0;transform:rotate(-90deg)}
+.anillo circle{fill:none;stroke-width:7}
+.anillo .pic{position:absolute;inset:17%;border-radius:50%;background:#ffffff59;display:grid;place-items:center}
+.anillo .pic svg{width:58%;height:58%;stroke-width:1.6}
+#ahora{font-size:clamp(40px,12vw,68px);text-align:center}
+#desc{font-size:19px;font-weight:600;margin-top:6px;text-align:center;min-height:1.4em}
+#queda{font-size:20px;margin:4px 0 16px;text-align:center}
+#hecho{width:100%;max-width:420px;min-height:56px;border:0;background:var(--dark);color:#fff;font-size:18px;border-radius:16px}
+#hecho.ok{background:#ffffff8c;color:var(--dark)}
+.prox{width:100%;max-width:420px;margin-top:12px;background:#ffffffa6;border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center}
+.mini{flex:none;width:46px;height:46px;border-radius:50%;background:var(--pc);display:grid;place-items:center;color:var(--dark)}
+.mini svg{width:26px;height:26px}
+.prox small{display:block;color:#111417b3;font-size:14px}
+.prox b{font-size:17px}
+.aviso{width:100%;max-width:420px;margin-top:12px;background:var(--dark);color:#fff;border:0;min-height:48px;border-radius:14px}
+.compartida{width:100%;max-width:420px;margin-top:12px;background:#fff;color:var(--dark);border-radius:16px;padding:14px}
+.compartida .fila{margin-top:10px}
+.compartida button{background:var(--dark);color:#fff;border:0}
+.compartida button+button{background:#0000001a;color:var(--dark)}
+.agenda{width:100%;max-width:420px;margin-top:22px;background:#ffffffa6;border-radius:20px;padding:14px}
+.agenda h3{font-size:20px;margin:2px 4px 10px}
+.ag{display:grid;grid-template-columns:50px 34px minmax(0,1fr) 26px;gap:8px;align-items:center;width:100%;min-height:48px;border:0;background:none;color:var(--dark);text-align:start;padding:4px;border-radius:12px;font-weight:600}
+.ag .h{font-size:15px;color:#111417b3}
+.ag .d{width:34px;height:34px;border-radius:50%;background:var(--bc);display:grid;place-items:center}
+.ag .d svg{width:20px;height:20px}
+.ag small{display:block;font-weight:400;color:#111417b3;font-size:13px}
+.ag.pas{opacity:.55}
+.ag.cur{background:var(--dark);color:#fff;opacity:1}
+.ag.cur .h,.ag.cur small{color:#fffc}
+.ag .ok{font-size:18px;text-align:center}
+@media(min-width:900px){
+#v-ahora{min-height:100svh;flex-direction:row;align-items:center;justify-content:center;gap:48px;padding:28px 32px}
+.col1{flex:1 1 0;max-width:540px}
+.anillo{width:min(42vh,340px)}
+.agenda{flex:0 1 380px;margin-top:0;max-height:calc(100svh - 56px);overflow:auto}
+}
+</style>
+<section id="v-ahora" class="vista">
+<div class="col1">
+<div class="barra">
+<div class="poste" id="poste" aria-hidden="true"></div>
+<div id="reloj"></div>
+<button class="chipv" id="voz" type="button">Voz apagada</button>
+</div>
+<div id="saludo"></div>
+<div class="anillo">
+<svg class="r" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" stroke="#11141726"/><circle id="arco" cx="50" cy="50" r="46" stroke="#111417" stroke-dasharray="289" stroke-dashoffset="289" stroke-linecap="round"/></svg>
+<div class="pic" id="pic"></div>
+</div>
+<div class="big" id="ahora">…</div>
+<div id="desc"></div>
+<div id="queda"></div>
+<button id="hecho" type="button">Ya terminé</button>
+<div class="prox" id="prox"></div>
+<button id="aviso" class="aviso" type="button" hidden>Tocá acá para activar los avisos de voz</button>
+<div id="compartida" class="compartida" hidden></div>
+</div>
+<aside class="agenda" aria-label="Agenda de hoy"><h3>Hoy</h3><div id="agenda"></div></aside>
+</section>
+
+<style>
+.pag{max-width:720px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 28px}
+.pag h1{font-size:34px;margin-bottom:12px}
+.pag h2{font-size:21px;margin:26px 0 10px}
+.nota{color:var(--soft);font-size:14px;margin:6px 0}
+.rts{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.rts button{flex:none;border-radius:999px}
+.rts button.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dias{display:flex;gap:6px;flex-wrap:wrap}
+.dias button{width:44px;padding:0;border-radius:50%}
+.dias button.sel{background:#22c55e;color:#111417;border-color:#22c55e}
+.bloque{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;margin-bottom:8px}
+.bloque .ico{width:44px;height:44px;border-radius:50%;background:var(--bc);color:#111417;display:grid;place-items:center}
+.bloque .ico svg{width:24px;height:24px}
+.bloque .cam{display:grid;grid-template-columns:104px minmax(0,1fr);gap:6px}
+.bloque .cam input.x{grid-column:1/-1}
+@media(min-width:700px){.bloque .cam{grid-template-columns:110px 160px minmax(0,1fr)}.bloque .cam input.x{grid-column:auto}}
+.bloque .del{padding:0;border:0;background:none;color:var(--soft);font-size:20px}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.fila>*{flex:1 1 150px}
+input.w{width:100%}
+</style>
+<section id="v-rutina" class="vista pag" hidden>
+<h1>Rutinas</h1>
+<div class="rts" id="rts"></div>
+<label class="nota" for="rnom">Nombre</label>
+<input id="rnom" class="w">
+<p class="nota">Días en que se usa esta rutina</p>
+<div class="dias" id="dias"></div>
+<h2>Bloques</h2>
+<p class="nota">Cada bloque dura hasta que empieza el siguiente.</p>
+<div id="bloques"></div>
+<div class="fila">
+<button id="add" type="button">+ Agregar bloque</button>
+<select id="preset" aria-label="Cargar modelo"><option value="">Cargar modelo…</option><option value="semana">Semana de trabajo</option><option value="finde">Fin de semana</option><option value="casa">Día en casa</option><option value="escuela">Día de escuela</option></select>
+</div>
+<div class="fila">
+<button id="nueva" type="button">+ Nueva rutina</button>
+<button id="dupl" type="button">Duplicar</button>
+<button id="borrar" type="button">Borrar esta rutina</button>
+</div>
+</section>
+
+<style>
+.hoy{display:grid;gap:8px}
+.hoy button{display:flex;align-items:center;gap:12px;text-align:start;min-height:56px;padding:6px 12px;font-weight:600}
+.hoy .dot{flex:none;width:30px;height:30px;border-radius:50%;border:3px solid var(--bc);display:grid;place-items:center;color:#111417}
+.hoy .ok .dot{background:var(--bc)}
+.hoy .h{color:var(--soft);font-weight:400;margin-inline-start:auto}
+.sem{display:grid;gap:8px}
+.sem .r{display:grid;grid-template-columns:52px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px}
+.sem .t{height:22px;background:var(--line);border-radius:999px;overflow:hidden}
+.sem .t i{display:block;height:100%;background:#22c55e;border-radius:999px}
+.racha{display:flex;gap:12px}
+.racha div{flex:1;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.racha b{display:block;font-family:"Archivo Black";font-size:30px}
+</style>
+<section id="v-registro" class="vista pag" hidden>
+<h1>Registro</h1>
+<div class="racha"><div><b id="pHoy">0%</b><span class="nota">cumplido hoy</span></div><div><b id="pSem">0%</b><span class="nota">últimos 7 días</span></div><div><b id="pRacha">0</b><span class="nota">días seguidos</span></div></div>
+<h2>Hoy</h2>
+<p class="nota">Tocá un bloque para marcarlo o desmarcarlo.</p>
+<div class="hoy" id="hoy"></div>
+<h2>Últimos 7 días</h2>
+<div class="sem" id="sem"></div>
+<p class="nota">Un día cuenta para la racha si cumpliste al menos la mitad de sus bloques.</p>
+<div class="fila"><button id="limpiar" type="button">Borrar registro</button></div>
+</section>
+
+<style>
+.op{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin-bottom:8px}
+.op input[type=checkbox]{flex:none;width:26px;height:26px;min-height:0;accent-color:#22c55e}
+.op input[type=range]{flex:0 1 180px;accent-color:#22c55e;padding:0;border:0;background:none}
+.op select{flex:0 1 220px}
+.aud{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:8px}
+.aud .ico{width:44px;height:44px;border-radius:50%;background:var(--bc);color:#111417;display:grid;place-items:center}
+.aud .ico svg{width:24px;height:24px}
+.aud .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.aud .bt>*{min-height:40px;font-size:14px;padding:0 10px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:700}
+.aud input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.est{font-size:14px;color:var(--soft)}
+#instalar{background:#22c55e;color:#111417;border:0}
+</style>
+<section id="v-ajustes" class="vista pag" hidden>
+<h1>Ajustes</h1>
+<label class="nota" for="nombre">¿Cómo te llamás? (opcional, la voz te nombra)</label>
+<input id="nombre" class="w" autocomplete="given-name" placeholder="Por ejemplo: Tomi">
+
+<h2>Avisos</h2>
+<label class="nota" for="ant">Avisar antes de cada cambio (minutos, separados por coma)</label>
+<input id="ant" class="w" inputmode="numeric" value="10, 1">
+<div class="op" style="margin-top:10px"><label for="inicio">Anunciar también al empezar</label><input id="inicio" type="checkbox" checked></div>
+<div class="op"><label for="sonido">Sonido suave antes de hablar</label><input id="sonido" type="checkbox" checked></div>
+<div class="op" id="opNotif"><label for="notif">Notificaciones en pantalla<br><span id="notifEst" class="est"></span></label><input id="notif" type="checkbox"></div>
+<div class="op"><label for="vib">Vibrar con cada aviso (Android)</label><input id="vib" type="checkbox" checked></div>
+<div class="op"><label for="wl">Mantener la pantalla encendida<br><span id="wlEstado" class="est"></span></label><input id="wl" type="checkbox"></div>
+<div class="op"><label for="voces">Voz</label><select id="voces"><option value="">Automática</option></select></div>
+<div class="op"><label for="vel">Velocidad de la voz</label><input id="vel" type="range" min="0.7" max="1.3" step="0.05" value="0.95"></div>
+<div class="fila"><button id="probar" type="button">Probar aviso</button><button id="full" type="button">Pantalla completa</button></div>
+<p class="nota" id="notaCel">La página avisa mientras está abierta. En el celular, con la pantalla bloqueada no puede hablar: para eso usá también alarmas del teléfono.</p>
+
+<div id="escritorio" hidden>
+<h2>En la computadora</h2>
+<div class="op"><label for="arriba">Ventana siempre visible (encima de las demás)</label><input id="arriba" type="checkbox"></div>
+<div class="op"><label for="auto">Abrir Semáforo al prender la computadora<br><span id="autoEstado" class="est"></span></label><input id="auto" type="checkbox"></div>
+</div>
+
+<div id="secInstalar">
+<h2>Instalar como app</h2>
+<p class="nota" id="instTxt">En la computadora, con Chrome o Edge: tocá el ícono de instalar en la barra de direcciones. En iPhone: Compartir → “Agregar a inicio”. En Android: menú ⋮ → “Instalar app”. Queda con su propio ícono y funciona sin internet.</p>
+<div class="fila"><button id="instalar" type="button" hidden>Instalar Semáforo</button></div>
+<p class="nota" id="exe">¿Preferís un programa para Windows? <a href="descargas/Semaforo.exe" download>Descargar Semaforo.exe</a> (2,7 MB, Windows 10 u 11).</p>
+</div>
+
+<h2>Compartir y copia de seguridad</h2>
+<p class="nota">Pasale tu rutina a otra persona, o guardala por si se borran los datos del navegador.</p>
+<div class="fila"><button id="link" type="button">Copiar enlace con mis rutinas</button><button id="cod" type="button">Copiar código</button></div>
+<p class="est" id="copEst"></p>
+<label class="nota" for="pegar">Pegá un código o un enlace para cargar rutinas</label>
+<textarea id="pegar" placeholder="Pegá acá el código o el enlace"></textarea>
+<div class="fila"><button id="cargar" type="button">Cargar rutinas</button></div>
+
+<h2>Tu propia voz</h2>
+<p class="nota">Grabá un audio corto para cada color (“¡A comer!”). Suena al empezar ese bloque, en lugar de la voz automática. Queda guardado solo en este dispositivo.</p>
+<div id="auds"></div>
+<p class="nota" style="margin-top:20px">Tus rutinas y tu registro se guardan solo en este dispositivo. No se envían a ningún lado.</p>
+</section>
+
+<style>
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{border:0;border-radius:0;background:none;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--soft);font-weight:600}
+nav button svg{width:24px;height:24px}
+nav button.sel{color:var(--ink)}
+nav button.sel svg{stroke-width:2.4}
+@media(min-width:900px){nav{inset:0 auto 0 0;width:88px;grid-template-columns:1fr;grid-auto-rows:84px;align-content:start;border-top:0;border-right:1px solid var(--line);padding:16px 0 0}nav button{border-radius:14px;margin:0 8px}nav button.sel{background:var(--bg)}}
+</style>
+<nav id="nav" aria-label="Secciones">
+<button type="button" data-v="ahora" class="sel"><svg class="ic" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="4"/><circle cx="12" cy="7" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="17" r="1.6"/></svg>Ahora</button>
+<button type="button" data-v="rutina"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Rutinas</button>
+<button type="button" data-v="registro"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg>Registro</button>
+<button type="button" data-v="ajustes"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes</button>
+</nav>
+
+<script>
+{
+const NL=typeof Neutralino!=="undefined"&&!!window.NL_OS;
+const EMB=(()=>{try{return window.top!==window}catch(e){return true}})();
+if(NL){try{Neutralino.init();Neutralino.events.on("windowClose",()=>Neutralino.app.exit())}catch(e){}}
+
+const T={
+trabajo:{n:"Trabajar",c:"#22c55e",d:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>'},
+descanso:{n:"Descansar",c:"#facc15",d:'<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 11h2a2 2 0 0 1 0 4h-2"/><path d="M8 3v3M12 3v3"/>'},
+comida:{n:"Comer",c:"#fb923c",d:'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3"/><path d="M17 3c-2.5 2-2.5 7 0 9v9"/>'},
+ocio:{n:"Ocio",c:"#38bdf8",d:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r=".8"/><circle cx="18" cy="14" r=".8"/>'},
+dormir:{n:"Dormir",c:"#ef4444",d:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'}};
+const ORD=["trabajo","descanso","comida","ocio","dormir"];
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${T[k].d}</svg>`;
+const DN=["D","L","M","X","J","V","S"],DL=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
+const PRE={
+semana:[["07:30","comida","Desayuno"],["08:00","trabajo","Primer bloque"],["10:00","descanso","Pausa corta"],["10:15","trabajo","Segundo bloque"],["12:30","comida","Almuerzo"],["13:30","descanso","Siesta o caminata"],["14:00","trabajo","Tercer bloque"],["17:00","ocio","Tiempo libre"],["20:30","comida","Cena"],["21:30","ocio","Relajarse"],["23:00","dormir","A dormir"]],
+finde:[["09:30","comida","Desayuno tranquilo"],["10:30","ocio","Salir o jugar"],["13:30","comida","Almuerzo"],["14:30","descanso","Siesta"],["16:00","ocio","Tiempo libre"],["21:00","comida","Cena"],["23:30","dormir","A dormir"]],
+casa:[["09:00","comida","Desayuno"],["09:30","trabajo","Tareas de la casa"],["11:00","ocio","Juegos o paseo"],["13:00","comida","Almuerzo"],["14:00","descanso","Descanso"],["15:00","trabajo","Estudio"],["16:30","ocio","Tiempo libre"],["21:00","comida","Cena"],["22:30","dormir","A dormir"]],
+escuela:[["07:00","comida","Desayuno"],["07:45","trabajo","Escuela"],["12:30","comida","Almuerzo"],["13:30","descanso","Descanso"],["14:30","trabajo","Tarea"],["16:00","ocio","Juegos"],["20:00","comida","Cena"],["21:30","dormir","A dormir"]]};
+const mk=p=>PRE[p].map(([h,t,x])=>({h,t,x}));
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const dk=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const min=h=>{const[a,b]=h.split(":").map(Number);return a*60+b};
+const ok=b=>/^\d\d:\d\d$/.test(b.h);
+const ord=a=>a.filter(ok).sort((x,y)=>min(x.h)-min(y.h));
+const fmt=m=>{m=Math.max(0,Math.ceil(m));return m>=60?`${Math.floor(m/60)} h ${m%60?m%60+" min":""}`.trim():`${m} min`};
+
+/* ---------- estado guardado ---------- */
+let S=null;
+try{S=JSON.parse(localStorage.getItem("semaforo2")||"null")}catch(e){}
+if(!S){let old=null;try{old=JSON.parse(localStorage.getItem("semaforo")||"null")}catch(e){}
+S={rut:[{id:"r1",nom:"Semana",dias:[1,2,3,4,5],b:old?.r||mk("semana")},{id:"r2",nom:"Fin de semana",dias:[0,6],b:mk("finde")}],sel:"r1",ant:old?.a??"10, 1",ini:old?.e??true,vib:true,wl:false,voz:false,log:{}}}
+S={nombre:"",sonido:true,notif:false,vozN:"",vel:.95,arriba:false,...S};
+const save=()=>{try{localStorage.setItem("semaforo2",JSON.stringify(S))}catch(e){}};
+const rutDe=d=>S.rut.find(r=>r.dias.includes(d.getDay()))||S.rut[0];
+
+/* ---------- audios propios (IndexedDB) ---------- */
+let db=null;const clips={};
+const idb=new Promise(res=>{try{const q=indexedDB.open("semaforo-audio",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>res()}catch(e){res()}});
+const tx=(m,f)=>new Promise(res=>{if(!db)return res(null);try{const r=f(db.transaction("a",m).objectStore("a"));r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+async function cargarClips(){await idb;for(const k of ORD){const b=await tx("readonly",s=>s.get(k));clips[k]=b||null}auds()}
+
+/* ---------- voz, sonido, notificaciones ---------- */
+let listo=false,actx=null;const dichos=new Set();let prevNow=null;
+const voces=()=>{try{return speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang))}catch(e){return[]}};
+function llenarVoces(){const vs=voces(),sel=$("voces");sel.innerHTML='<option value="">Automática</option>'+vs.map(v=>`<option value="${esc(v.name)}"${v.name===S.vozN?" selected":""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")}
+function campana(){if(!S.sonido||!actx)return 0;try{const t=actx.currentTime;[[660,0],[880,.22]].forEach(([f,o])=>{const g=actx.createGain(),os=actx.createOscillator();os.type="sine";os.frequency.value=f;g.gain.setValueAtTime(0,t+o);g.gain.linearRampToValueAtTime(.25,t+o+.03);g.gain.exponentialRampToValueAtTime(.001,t+o+.5);os.connect(g).connect(actx.destination);os.start(t+o);os.stop(t+o+.55)});return 750}catch(e){return 0}}
+function decir(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="es-AR";const vs=voces();const v=vs.find(v=>v.name===S.vozN)||vs.find(v=>/AR|419|MX|US/i.test(v.lang))||vs[0];if(v)u.voice=v;u.rate=+S.vel||1;speechSynthesis.speak(u)}catch(e){}}
+function hablar(t){if(!listo||!S.voz||!("speechSynthesis" in window))return;const n=S.nombre.trim();const txt=n?`${n}, ${t[0].toLowerCase()}${t.slice(1)}`:t;const w=campana();setTimeout(()=>decir(txt),w)}
+function tocar(k,fb){if(!listo||!S.voz)return;if(clips[k]){try{const a=new Audio(URL.createObjectURL(clips[k]));const w=campana();setTimeout(()=>a.play().catch(()=>hablar(fb)),w);return}catch(e){}}hablar(fb)}
+function vibrar(){if(S.vib&&navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}}
+let swReg=null;
+function notificar(t,k){
+if(NL){try{Neutralino.os.showNotification("Semáforo",t)}catch(e){}return}
+if(!S.notif||typeof Notification==="undefined"||Notification.permission!=="granted")return;
+const o={body:t,icon:"icons/icon-192.png",badge:"icons/icon-192.png",tag:"semaforo",renotify:true};
+try{if(swReg)swReg.showNotification("Semáforo",o);else new Notification("Semáforo",o)}catch(e){}}
+const frase=b=>b.t==="dormir"?"la hora de dormir":b.t==="ocio"?"el tiempo de ocio":`la hora de ${T[b.t].n.toLowerCase()}`;
+function activar(){listo=true;$("aviso").hidden=true;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}try{speechSynthesis.getVoices()}catch(e){}}
+document.addEventListener("pointerdown",()=>{if(S.voz&&!listo)activar();else if(actx&&actx.state!=="running")try{actx.resume()}catch(e){}},true);
+document.addEventListener("keydown",()=>{if(S.voz&&!listo)activar()},true);
+
+/* ---------- cálculo del momento ---------- */
+function estado(d=new Date()){
+const now=d.getHours()*60+d.getMinutes()+d.getSeconds()/60;
+const bl=ord(rutDe(d).b);if(!bl.length)return null;
+let i=-1;bl.forEach((b,j)=>{if(min(b.h)<=now)i=j});
+let cur,cs,cd,nx,ns;
+if(i<0){const bp=ord(rutDe(addD(d,-1)).b);cur=bp.at(-1)||bl.at(-1);cs=min(cur.h)-1440;cd=dk(addD(d,-1));nx=bl[0];ns=min(nx.h)}
+else{cur=bl[i];cs=min(cur.h);cd=dk(d);if(i+1<bl.length){nx=bl[i+1];ns=min(nx.h)}else{const bt=ord(rutDe(addD(d,1)).b);nx=bt[0]||bl[0];ns=min(nx.h)+1440}}
+const dur=Math.max(1,ns-cs);return{cur,cd,nx,ns,falta:ns-now,prog:Math.min(1,(now-cs)/dur),idx:i,bl,d}}
+const saludo=d=>{const h=d.getHours(),s=h<6?"Buenas noches":h<13?"Buen día":h<20?"Buenas tardes":"Buenas noches";const n=S.nombre.trim();return n?`${s}, ${n}`:`${s}`};
+
+/* ---------- vista Ahora ---------- */
+$("poste").innerHTML=ORD.map(k=>`<i class="luz" id="l-${k}" style="--lc:${T[k].c}"></i>`).join("");
+let agKey="";
+function agenda(e){
+const hoy=dk(e.d),l=S.log[hoy]||{},key=hoy+"|"+e.idx+"|"+JSON.stringify(e.bl)+"|"+JSON.stringify(l);
+if(key===agKey)return;agKey=key;
+$("agenda").innerHTML=e.bl.map((b,j)=>{const done=!!l[`${b.h}|${b.t}`],cls=j===e.idx?"cur":j<e.idx?"pas":"";
+return`<button type="button" class="ag ${cls}" data-k="${esc(b.h+"|"+b.t)}" style="--bc:${T[b.t].c}" aria-pressed="${done}"><span class="h">${esc(b.h)}</span><span class="d">${ic(b.t)}</span><span>${esc(T[b.t].n)}${b.x?`<small>${esc(b.x)}</small>`:""}</span><span class="ok">${done?"✓":""}</span></button>`}).join("")||'<p class="nota">No hay bloques hoy.</p>'}
+function tick(){
+const d=new Date(),e=estado(d);$("reloj").textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}`;$("saludo").textContent=saludo(d);
+if(!e){$("ahora").textContent="Sin rutina";$("desc").textContent="Cargá bloques en Rutinas";$("agenda").innerHTML="";return}
+const{cur,nx,falta,prog,cd}=e,c=T[cur.t].c;
+document.documentElement.style.setProperty("--c",c);
+document.querySelector('meta[name=theme-color]').content=c;
+ORD.forEach(k=>$("l-"+k).classList.toggle("on",k===cur.t));
+if($("pic").dataset.k!==cur.t){$("pic").innerHTML=ic(cur.t);$("pic").dataset.k=cur.t}
+$("arco").style.strokeDashoffset=String(289*(1-prog));
+$("ahora").textContent=T[cur.t].n;
+$("desc").textContent=cur.x||"";
+$("queda").textContent=`Faltan ${fmt(falta)} · ${Math.round(prog*100)}% del bloque`;
+document.title=`${T[cur.t].n} · ${fmt(falta)} — Semáforo`;
+const hecho=!!S.log[cd]?.[`${cur.h}|${cur.t}`];
+$("hecho").classList.toggle("ok",hecho);$("hecho").textContent=hecho?"✓ Bloque cumplido":"Ya terminé";
+$("prox").style.setProperty("--pc",T[nx.t].c);
+$("prox").innerHTML=`<span class="mini">${ic(nx.t)}</span><span><small>Después, a las ${esc(nx.h)}</small><b>${esc(T[nx.t].n)}</b>${nx.x?" · "+esc(nx.x):""}</span>`;
+agenda(e);
+/* avisos */
+const hoy=dk(d);
+String(S.ant).split(",").map(x=>parseInt(x)).filter(x=>x>0).forEach(a=>{const k=`${hoy}|${nx.h}|${a}`;
+if(Math.ceil(falta)===a&&!dichos.has(k)){dichos.add(k);vibrar();notificar(`En ${a} ${a===1?"minuto":"minutos"}: ${T[nx.t].n}${nx.x?" · "+nx.x:""}`);hablar(`En ${a} ${a===1?"minuto":"minutos"} empieza ${frase(nx)}.${nx.x?" "+nx.x+".":""}`)}});
+const k0=`${cd}|${cur.h}|0`,ahoraK=`${cur.h}|${cur.t}`;
+if(prevNow&&prevNow!==ahoraK&&!dichos.has(k0)){dichos.add(k0);vibrar();notificar(`Ahora: ${T[cur.t].n}${cur.x?" · "+cur.x:""}`);if(S.ini)tocar(cur.t,`Empieza ${frase(cur)}.${cur.x?" "+cur.x+".":""}`)}
+prevNow=ahoraK;
+if(!$("v-registro").hidden)registro();
+}
+function marcar(fecha,k){S.log[fecha]??={};S.log[fecha][k]=!S.log[fecha][k];if(S.log[fecha][k])vibrar();save();tick()}
+$("hecho").onclick=()=>{const e=estado();if(e)marcar(e.cd,`${e.cur.h}|${e.cur.t}`)};
+$("agenda").onclick=e=>{const k=e.target.closest("[data-k]")?.dataset.k;if(k)marcar(dk(new Date()),k)};
+function vozUI(){$("voz").classList.toggle("on",S.voz);$("voz").textContent=S.voz?"Voz activada":"Voz apagada";$("aviso").hidden=!(S.voz&&!listo)}
+$("voz").onclick=()=>{S.voz=!S.voz;save();if(S.voz){activar();hablar("Voz activada. Te aviso antes de cada cambio.")}else try{speechSynthesis.cancel()}catch(e){}vozUI()};
+$("aviso").onclick=()=>{activar();hablar("Avisos activados.");vozUI()};
+
+/* ---------- vista Rutinas ---------- */
+const selR=()=>S.rut.find(r=>r.id===S.sel)||S.rut[0];
+function rutinas(){
+const r=selR();S.sel=r.id;
+$("rts").innerHTML=S.rut.map(x=>`<button type="button" data-r="${esc(x.id)}" class="${x.id===r.id?"sel":""}">${esc(x.nom||"Sin nombre")}</button>`).join("");
+$("rnom").value=r.nom;
+$("dias").innerHTML=[1,2,3,4,5,6,0].map(n=>`<button type="button" data-d="${n}" class="${r.dias.includes(n)?"sel":""}" aria-pressed="${r.dias.includes(n)}" aria-label="${DL[n]}">${DN[n]}</button>`).join("");
+$("bloques").innerHTML=r.b.map((b,i)=>`<div class="bloque" style="--bc:${T[b.t].c}"><span class="ico">${ic(b.t)}</span>
+<div class="cam"><input type="time" id="h${i}" value="${esc(b.h)}" aria-label="Hora"><select id="t${i}" aria-label="Tipo">${ORD.map(k=>`<option value="${k}"${k===b.t?" selected":""}>${T[k].n}</option>`).join("")}</select>
+<input class="x" id="x${i}" value="${esc(b.x)}" maxlength="80" placeholder="Descripción (opcional)" aria-label="Descripción"></div>
+<button type="button" class="del" data-del="${i}" aria-label="Borrar bloque">✕</button></div>`).join("");
+$("borrar").disabled=S.rut.length<2}
+const cambio=()=>{save();agKey="";tick()};
+$("rts").onclick=e=>{const id=e.target.dataset.r;if(id){S.sel=id;save();rutinas()}};
+$("rnom").oninput=e=>{selR().nom=e.target.value.slice(0,40);save();const b=document.querySelector("#rts .sel");if(b)b.textContent=e.target.value||"Sin nombre"};
+$("dias").onclick=e=>{const n=e.target.dataset.d;if(n==null)return;const d=+n,r=selR();
+S.rut.forEach(x=>{if(x!==r)x.dias=x.dias.filter(y=>y!==d)});
+r.dias=r.dias.includes(d)?r.dias.filter(x=>x!==d):[...r.dias,d];rutinas();cambio()};
+$("bloques").addEventListener("change",e=>{const m=e.target.id.match(/^([htx])(\d+)$/);if(!m)return;const r=selR();r.b[+m[2]][m[1]]=e.target.value;if(m[1]!=="x"){r.b=ord(r.b).concat(r.b.filter(b=>!ok(b)));rutinas()}cambio()});
+$("bloques").addEventListener("click",e=>{const i=e.target.closest("[data-del]")?.dataset.del;if(i==null)return;selR().b.splice(+i,1);rutinas();cambio()});
+$("add").onclick=()=>{const r=selR(),l=ord(r.b).at(-1),m=l?(min(l.h)+60)%1440:480;r.b.push({h:`${pad(Math.floor(m/60))}:${pad(m%60)}`,t:"descanso",x:""});r.b=ord(r.b);rutinas();cambio()};
+$("preset").onchange=e=>{const p=e.target.value;if(PRE[p]){selR().b=mk(p);rutinas();cambio()}e.target.value=""};
+$("nueva").onclick=()=>{const id="r"+Date.now();S.rut.push({id,nom:"Nueva rutina",dias:[],b:mk("casa")});S.sel=id;save();rutinas()};
+$("dupl").onclick=()=>{const r=selR(),id="r"+Date.now();S.rut.push({id,nom:(r.nom||"Rutina")+" (copia)",dias:[],b:r.b.map(b=>({...b}))});S.sel=id;save();rutinas()};
+function confirmar(b,txt,fn){if(!b.dataset.c){b.dataset.c=1;const o=b.textContent;b.dataset.o=o;b.textContent="Tocá otra vez para confirmar";setTimeout(()=>{if(b.dataset.c){delete b.dataset.c;b.textContent=o}},3000);return}delete b.dataset.c;b.textContent=b.dataset.o;fn()}
+$("borrar").onclick=e=>{if(S.rut.length<2)return;confirmar(e.currentTarget,"",()=>{S.rut=S.rut.filter(r=>r.id!==S.sel);S.sel=S.rut[0].id;rutinas();cambio()})};
+
+/* ---------- vista Registro ---------- */
+function cumpl(d){const bl=ord(rutDe(d).b),l=S.log[dk(d)]||{};const n=bl.filter(b=>l[`${b.h}|${b.t}`]).length;return{n,t:bl.length,p:bl.length?n/bl.length:0}}
+function registro(){
+const d=new Date(),bl=ord(rutDe(d).b),l=S.log[dk(d)]||{};
+$("hoy").innerHTML=bl.map(b=>{const k=`${b.h}|${b.t}`,on=!!l[k];return`<button type="button" data-k="${esc(k)}" class="${on?"ok":""}" style="--bc:${T[b.t].c}" aria-pressed="${on}"><span class="dot">${on?"✓":""}</span>${esc(T[b.t].n)}${b.x?" · "+esc(b.x):""}<span class="h">${esc(b.h)}</span></button>`}).join("")||'<p class="nota">No hay bloques para hoy.</p>';
+let tn=0,tt=0;
+$("sem").innerHTML=[...Array(7)].map((_,i)=>addD(d,i-6)).map(x=>{const c=cumpl(x);tn+=c.n;tt+=c.t;return`<div class="r"><span>${DL[x.getDay()]} ${x.getDate()}</span><span class="t"><i style="width:${Math.round(c.p*100)}%"></i></span><span>${Math.round(c.p*100)}%</span></div>`}).join("");
+$("pHoy").textContent=Math.round(cumpl(d).p*100)+"%";$("pSem").textContent=(tt?Math.round(tn/tt*100):0)+"%";
+let r=0,x=cumpl(d).p>=.5?d:addD(d,-1);while(r<365&&cumpl(x).p>=.5){r++;x=addD(x,-1)}$("pRacha").textContent=r}
+$("hoy").onclick=e=>{const k=e.target.closest("[data-k]")?.dataset.k;if(k){marcar(dk(new Date()),k);registro()}};
+$("limpiar").onclick=e=>confirmar(e.currentTarget,"",()=>{S.log={};save();registro();agKey="";tick()});
+
+/* ---------- vista Ajustes ---------- */
+$("nombre").value=S.nombre;$("ant").value=S.ant;$("inicio").checked=S.ini;$("sonido").checked=S.sonido;$("vib").checked=S.vib;$("wl").checked=S.wl;$("vel").value=S.vel;
+$("nombre").oninput=e=>{S.nombre=e.target.value.slice(0,30);save();$("saludo").textContent=saludo(new Date())};
+$("ant").oninput=e=>{S.ant=e.target.value;save()};
+$("inicio").onchange=e=>{S.ini=e.target.checked;save()};
+$("sonido").onchange=e=>{S.sonido=e.target.checked;save()};
+$("vib").onchange=e=>{S.vib=e.target.checked;save()};
+$("voces").onchange=e=>{S.vozN=e.target.value;save()};
+$("vel").oninput=e=>{S.vel=+e.target.value;save()};
+llenarVoces();try{speechSynthesis.addEventListener("voiceschanged",llenarVoces)}catch(e){}
+$("probar").onclick=()=>{S.voz=true;save();activar();vozUI();const e=estado();vibrar();if(e){notificar(`En 10 minutos: ${T[e.nx.t].n}`);hablar(`En 10 minutos empieza ${frase(e.nx)}.`)}};
+$("full").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+/* notificaciones */
+function notifUI(){const n=typeof Notification!=="undefined";
+if(NL){$("opNotif").hidden=true;return}
+if(!n||EMB){$("notif").disabled=true;$("notif").checked=false;$("notifEst").textContent=EMB?"Disponibles en el sitio o en la app instalada.":"Este navegador no las permite.";return}
+$("notif").checked=S.notif&&Notification.permission==="granted";
+$("notifEst").textContent=Notification.permission==="denied"?"Bloqueadas: habilitalas en los permisos del navegador.":$("notif").checked?"Activas.":""}
+$("notif").onchange=async e=>{if(e.target.checked){let p="denied";try{p=await Notification.requestPermission()}catch(er){}S.notif=p==="granted"}else S.notif=false;save();notifUI();if(S.notif)notificar("Listo: así se van a ver los avisos.")};
+/* pantalla encendida */
+let wl=null;
+async function pedirWL(){if(!S.wl){try{await wl?.release()}catch(e){}wl=null;$("wlEstado").textContent="";return}
+try{wl=await navigator.wakeLock.request("screen");$("wlEstado").textContent="Activo mientras la página esté abierta."}catch(e){$("wlEstado").textContent="Este navegador no lo permite: subí el tiempo de bloqueo en los ajustes."}}
+$("wl").onchange=e=>{S.wl=e.target.checked;save();pedirWL()};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(S.wl)pedirWL();tick()}});
+/* instalar */
+let instEv=null;
+const instalada=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(NL||instalada)$("secInstalar").hidden=true;
+if(EMB)$("exe").hidden=true;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;$("instalar").hidden=false});
+$("instalar").onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$("instalar").hidden=true};
+addEventListener("appinstalled",()=>{$("secInstalar").hidden=true});
+/* compartir */
+const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+const b64d=s=>decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/"))));
+const codigo=()=>b64e(JSON.stringify({v:1,rut:S.rut.map(r=>({nom:r.nom,dias:r.dias,b:ord(r.b).map(({h,t,x})=>({h,t,x}))}))}));
+function limpiarRut(o){if(!o||!Array.isArray(o.rut)||!o.rut.length)return null;
+const r=o.rut.slice(0,12).map((x,i)=>({id:"r"+Date.now()+i,nom:String(x.nom||"Rutina").slice(0,40),dias:[...new Set((x.dias||[]).map(Number).filter(n=>n>=0&&n<=6))],b:ord((x.b||[]).slice(0,60).filter(b=>b&&typeof b.h==="string"&&T[b.t]).map(b=>({h:b.h,t:b.t,x:String(b.x||"").slice(0,80)})))}));
+return r.some(x=>x.b.length)?r:null}
+function leer(txt){txt=String(txt||"").trim();const m=txt.match(/(?:^|[?&#])rutina=([A-Za-z0-9_-]+)/);const c=m?m[1]:txt.replace(/\s/g,"");try{return limpiarRut(JSON.parse(b64d(c)))}catch(e){return null}}
+const baseURL=()=>location.origin+location.pathname;
+async function copiar(t,msg){try{await navigator.clipboard.writeText(t);$("copEst").textContent=msg}catch(e){$("pegar").value=t;$("pegar").select();$("copEst").textContent="No se pudo copiar solo: quedó seleccionado abajo, copialo a mano."}}
+if(EMB||NL||!/^https?:/.test(location.protocol))$("link").hidden=true;
+$("link").onclick=()=>copiar(`${baseURL()}?rutina=${codigo()}`,"Enlace copiado. Quien lo abra puede elegir usar tus rutinas.");
+$("cod").onclick=()=>copiar(codigo(),"Código copiado. Guardalo o pegalo en otro dispositivo.");
+function aplicar(r){S.rut=r;S.sel=r[0].id;save();rutinas();cambio()}
+$("cargar").onclick=e=>{const r=leer($("pegar").value);if(!r){$("copEst").textContent="Ese código no es válido.";return}
+confirmar(e.currentTarget,"",()=>{aplicar(r);$("pegar").value="";$("copEst").textContent=`Listo: se cargaron ${r.length} rutina${r.length>1?"s":""}.`})};
+/* rutina recibida por enlace */
+(()=>{let q=null;try{q=new URLSearchParams(location.search).get("rutina")}catch(e){}if(!q)return;const r=leer("rutina="+q);if(!r)return;
+const box=$("compartida");box.hidden=false;
+box.innerHTML=`<b>Te compartieron ${r.length>1?r.length+" rutinas":"una rutina"}</b><div class="nota" style="color:#111417b3">${r.map(x=>esc(x.nom)+" ("+x.b.length+" bloques)").join(" · ")}. Si la usás, reemplaza las tuyas en este dispositivo.</div><div class="fila"><button type="button" id="usarR">Usar ${r.length>1?"estas rutinas":"esta rutina"}</button><button type="button" id="noR">No, gracias</button></div>`;
+const fin=()=>{box.hidden=true;try{history.replaceState(null,"",location.pathname)}catch(e){}};
+$("usarR").onclick=()=>{aplicar(r);fin()};$("noR").onclick=fin})();
+/* audios */
+function auds(){$("auds").innerHTML=ORD.map(k=>`<div class="aud" style="--bc:${T[k].c}"><span class="ico">${ic(k)}</span><div><b>${T[k].n}</b> <span class="est">${clips[k]?"· audio propio":"· voz automática"}</span>
+<div class="bt"><label for="f-${k}">${clips[k]?"Cambiar":"Grabar o elegir"}</label><input type="file" id="f-${k}" data-k="${k}" accept="audio/*">
+${clips[k]?`<button type="button" data-play="${k}">Escuchar</button><button type="button" data-rm="${k}">Quitar</button>`:""}</div></div></div>`).join("")}
+$("auds").addEventListener("change",async e=>{const k=e.target.dataset.k,f=e.target.files?.[0];if(!k||!f)return;if(f.size>5e6){$("copEst").textContent="";e.target.closest(".aud").querySelector(".est").textContent="· muy largo, probá con pocos segundos";return}await tx("readwrite",s=>s.put(f,k));clips[k]=f;auds()});
+$("auds").addEventListener("click",async e=>{const p=e.target.dataset.play,r=e.target.dataset.rm;
+if(p&&clips[p]){try{new Audio(URL.createObjectURL(clips[p])).play().catch(()=>{})}catch(er){}}
+if(r){await tx("readwrite",s=>s.delete(r));clips[r]=null;auds()}});
+
+/* ---------- versión de escritorio (programa de Windows) ---------- */
+function escritorio(){
+$("escritorio").hidden=false;$("notaCel").hidden=true;
+const RUN='"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"';
+const sh=c=>Neutralino.os.execCommand(c).catch(()=>({exitCode:1,stdOut:""}));
+$("arriba").checked=!!S.arriba;
+const top=()=>{try{Neutralino.window.setAlwaysOnTop(!!S.arriba)}catch(e){}};top();
+$("arriba").onchange=e=>{S.arriba=e.target.checked;save();top()};
+if(window.NL_OS!=="Windows"){$("auto").disabled=true;$("autoEstado").textContent="Solo disponible en Windows.";return}
+sh(`reg query ${RUN} /v Semaforo`).then(r=>{$("auto").checked=r.exitCode===0});
+$("auto").onchange=async e=>{const on=e.target.checked;$("autoEstado").textContent="Guardando…";
+let r;if(on){const p=(await sh(`powershell -NoProfile -Command "(Get-Process -Id ${window.NL_PID}).Path"`)).stdOut.trim();
+if(!p){e.target.checked=false;$("autoEstado").textContent="No se pudo activar.";return}
+r=await sh(`reg add ${RUN} /v Semaforo /t REG_SZ /d "\\"${p}\\"" /f`)}else r=await sh(`reg delete ${RUN} /v Semaforo /f`);
+if(r.exitCode===0)$("autoEstado").textContent=on?"Listo: se abrirá solo al iniciar Windows.":"Desactivado.";else{e.target.checked=!on;$("autoEstado").textContent="No se pudo cambiar."}}}
+
+/* ---------- navegación e inicio ---------- */
+function ir(v){document.querySelectorAll(".vista").forEach(s=>s.hidden=s.id!=="v-"+v);document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("sel",b.dataset.v===v));
+if(v==="rutina")rutinas();if(v==="registro")registro();scrollTo(0,0)}
+$("nav").onclick=e=>{const v=e.target.closest("[data-v]")?.dataset.v;if(v)ir(v)};
+if(NL){if(!S.pc){S.pc=1;S.voz=true;save()}activar();escritorio()}
+if("serviceWorker" in navigator&&!EMB&&!NL&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").then(r=>{swReg=r}).catch(()=>{})}
+rutinas();notifUI();vozUI();tick();cargarClips();if(S.wl)pedirWL();
+setInterval(tick,1000);
+}
+</script>
+</body>
+</html>
